@@ -15,7 +15,7 @@ DEFAULTS = {
   'include-prereleases' => 'false',
   'channels' => '',
   'subdirs' => '',
-  'docker-tag' => '1.1.0',
+  'docker-tag' => '1.2.0',
   'issue-labels' => ''
 }.freeze
 
