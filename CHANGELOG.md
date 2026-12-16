@@ -10,6 +10,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [1.3.1] - 2026-12-16
 
+### Fixed
+
+- Sync default image version in scripts
+
 ## [1.3.0] - 2026-12-16
 
 ### Changed
