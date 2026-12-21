@@ -130,7 +130,7 @@ jobs:
     uses: TheBoutrosLab/tool-VersionCheck-action/.github/workflows/wf-check-tools.yml@v1
     with:
       tools-path: versioncheck-tools.yml
-      app-id: ${{ vars.BL_VERSIONCHECK_APP_ID }}
+      client-id: ${{ vars.BL_VERSIONCHECK_APP_CLIENT_ID }}
     secrets:
       app_private_key: ${{ secrets.BL_VERSIONCHECK_APP_PRIVATE_KEY }}
 ```
@@ -158,8 +158,8 @@ tools:
       - noarch
 ```
 
-The workflow authenticates as a GitHub App. The caller must pass the App ID as
-the required `app-id` input and the App's private key as the required
+The workflow authenticates as a GitHub App. The caller must pass the Client ID as
+the required `client-id` input and the App's private key as the required
 `app_private_key` secret.
 
 The App must be installed on the caller repository's owner with `Contents:

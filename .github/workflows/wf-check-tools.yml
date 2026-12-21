@@ -8,8 +8,8 @@ on:
         description: Path to the tools YAML file in the caller repository
         required: true
         type: string
-      app-id:
-        description: ID of the GitHub App used to authenticate
+      client-id:
+        description: Client ID of the GitHub App used to authenticate
         required: true
         type: string
     secrets:
@@ -31,7 +31,7 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ inputs.app-id }}
+          client-id: ${{ inputs.client-id }}
           private-key: ${{ secrets.app_private_key }}
           owner: ${{ github.repository_owner }}
           permission-contents: read
@@ -92,7 +92,7 @@ jobs:
         id: app-token
         uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ inputs.app-id }}
+          client-id: ${{ inputs.client-id }}
           private-key: ${{ secrets.app_private_key }}
           owner: ${{ github.repository_owner }}
 
