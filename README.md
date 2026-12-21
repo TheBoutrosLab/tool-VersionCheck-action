@@ -94,6 +94,10 @@ by the host-side issue step. It defaults to the workflow's `github.token`; that
 default only supports issues in the caller repository. No token is passed to
 the VersionCheck container for Conda queries.
 
+Set the optional `issue-token` input to use a separate token for the issue
+step. The VersionCheck container then receives only `github-token`, which can
+be read-only.
+
 The action provides the following outputs:
 
 - `current-tag`: latest repository tag matching `tag-pattern`
@@ -165,9 +169,11 @@ the required `client-id` input and the App's private key as the required
 The App must be installed on the caller repository's owner with `Contents:
 read` access to the caller repository and every configured `repository`, plus
 `Issues: read and write` access to every `issue-repository`. Each job requests
-a short-lived installation token and uses it for checkout, upstream version
-queries, duplicate-issue lookup, and issue creation. No token is passed to the
-VersionCheck container for Conda sources.
+short-lived installation tokens limited to the permissions it needs. A token
+with `Contents: read` is used for checkout and upstream version queries. A
+separate token with `Issues: write` is used only for duplicate-issue lookup and
+issue creation, and is never passed to the VersionCheck container. No token is
+passed to the container for Conda sources.
 
 The `tools-path` input must be a relative path to a tracked, regular file within
 the caller repository. Absolute paths, untracked files, and paths that resolve
