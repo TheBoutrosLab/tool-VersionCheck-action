@@ -40,7 +40,7 @@ jobs:
           fetch-tags: true
           persist-credentials: false
 
-      - uses: TheBoutrosLab/tool-VersionCheck-action@v1
+      - uses: TheBoutrosLab/tool-VersionCheck-action@v2
         with:
           source: github
           package: samtools/samtools
@@ -58,7 +58,7 @@ expression has no capture group, the whole match is used:
     fetch-tags: true
     persist-credentials: false
 
-- uses: TheBoutrosLab/tool-VersionCheck-action@v1
+- uses: TheBoutrosLab/tool-VersionCheck-action@v2
   with:
     source: conda
     package: samtools
@@ -70,17 +70,41 @@ expression has no capture group, the whole match is used:
 
 Set `issue-repository` to open or reuse the issue in a repository other than
 the repository being checked. Its value must use `owner/repository` format. The
-token passed through `github-token` must be able to read the upstream package
-repository and read and create issues in the issue repository:
+workflow token cannot open issues in another repository, so pass tokens that
+can. The token passed through `github-token` must be able to read the upstream
+package repository. The token passed through `issue-token` must be able to read
+and create issues in the issue repository. This example requests both from a
+GitHub App:
 
 ```yaml
-- uses: TheBoutrosLab/tool-VersionCheck-action@v1
+- id: read-token
+  uses: actions/create-github-app-token@v3
+  with:
+    client-id: ${{ vars.VERSIONCHECK_APP_CLIENT_ID }}
+    private-key: ${{ secrets.VERSIONCHECK_APP_PRIVATE_KEY }}
+    owner: ${{ github.repository_owner }}
+    permission-contents: read
+
+- id: issue-token
+  uses: actions/create-github-app-token@v3
+  with:
+    client-id: ${{ vars.VERSIONCHECK_APP_CLIENT_ID }}
+    private-key: ${{ secrets.VERSIONCHECK_APP_PRIVATE_KEY }}
+    owner: ${{ github.repository_owner }}
+    permission-issues: write
+
+- uses: TheBoutrosLab/tool-VersionCheck-action@v2
   with:
     source: github
     package: samtools/samtools
     issue-repository: TheBoutrosLab/dependency-updates
-    github-token: ${{ secrets.VERSIONCHECK_REPOSITORY_TOKEN }}
+    github-token: ${{ steps.read-token.outputs.token }}
+    issue-token: ${{ steps.issue-token.outputs.token }}
 ```
+
+Only `github-token` is passed to the VersionCheck container, so the container
+never receives a token that can write. If `issue-token` is not set, the issue
+step uses `github-token`.
 
 The `version-pattern` input is passed to VersionCheck when upstream release or
 tag names also need custom version extraction. Set `include-prereleases` to
@@ -93,10 +117,6 @@ The `github-token` input is used for authenticated upstream GitHub queries and
 by the host-side issue step. It defaults to the workflow's `github.token`; that
 default only supports issues in the caller repository. No token is passed to
 the VersionCheck container for Conda queries.
-
-Set the optional `issue-token` input to use a separate token for the issue
-step. The VersionCheck container then receives only `github-token`, which can
-be read-only.
 
 The action provides the following outputs:
 
@@ -131,7 +151,7 @@ permissions:
 
 jobs:
   version-check:
-    uses: TheBoutrosLab/tool-VersionCheck-action/.github/workflows/wf-check-tools.yml@v1
+    uses: TheBoutrosLab/tool-VersionCheck-action/.github/workflows/wf-check-tools.yml@v2
     with:
       tools-path: versioncheck-tools.yml
       client-id: ${{ vars.BL_VERSIONCHECK_APP_CLIENT_ID }}
