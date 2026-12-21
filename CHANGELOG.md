@@ -8,6 +8,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+
+- Authenticate reusable workflow with a GitHub App instead of the `repository_token` secret
+
 ## [1.3.1] - 2026-12-16
 
 ### Fixed
