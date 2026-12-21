@@ -8,6 +8,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-21
+
 ### Added
 
 - Add optional `issue-token` input to use a separate token for issues
@@ -58,4 +60,5 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 [1.2.1]: https://github.com/TheBoutrosLab/tool-VersionCheck-action/compare/v1.2.0...v1.2.1
 [1.3.0]: https://github.com/TheBoutrosLab/tool-VersionCheck-action/compare/v1.2.1...v1.3.0
 [1.3.1]: https://github.com/TheBoutrosLab/tool-VersionCheck-action/compare/v1.3.0...v1.3.1
-[unreleased]: https://github.com/TheBoutrosLab/tool-VersionCheck-action/compare/v1.3.1...HEAD
+[2.0.0]: https://github.com/TheBoutrosLab/tool-VersionCheck-action/compare/v1.3.1...v2.0.0
+[unreleased]: https://github.com/TheBoutrosLab/tool-VersionCheck-action/compare/v2.0.0...HEAD
