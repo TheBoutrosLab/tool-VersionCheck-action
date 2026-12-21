@@ -46,6 +46,10 @@ inputs:
       GitHub token used for upstream queries and issues; defaults to the
       workflow token
     required: false
+  issue-token:
+    description: >-
+      GitHub token used to look up and open issues; defaults to github-token
+    required: false
   issue-repository:
     description: >-
       Repository where update issues are opened, in owner/repository format;
@@ -240,7 +244,7 @@ runs:
       if: steps.result.outputs.update-available == 'true'
       shell: bash
       env:
-        GH_TOKEN: ${{ inputs.github-token || github.token }}
+        GH_TOKEN: ${{ inputs.issue-token || inputs.github-token || github.token }}
         ISSUE_LABELS: ${{ inputs.issue-labels }}
         ISSUE_REPOSITORY: ${{ inputs.issue-repository || github.repository }}
         PACKAGE: ${{ inputs.package }}

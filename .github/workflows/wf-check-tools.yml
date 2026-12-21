@@ -95,6 +95,16 @@ jobs:
           client-id: ${{ inputs.client-id }}
           private-key: ${{ secrets.app_private_key }}
           owner: ${{ github.repository_owner }}
+          permission-contents: read
+
+      - name: Create GitHub App token for issues
+        id: issue-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ inputs.client-id }}
+          private-key: ${{ secrets.app_private_key }}
+          owner: ${{ github.repository_owner }}
+          permission-issues: write
 
       - name: Check out tool repository
         uses: actions/checkout@v7
@@ -128,4 +138,5 @@ jobs:
           subdirs: ${{ matrix.tool.subdirs }}
           docker-tag: ${{ matrix.tool.docker-tag }}
           github-token: ${{ steps.app-token.outputs.token }}
+          issue-token: ${{ steps.issue-token.outputs.token }}
           issue-labels: ${{ matrix.tool.issue-labels }}
