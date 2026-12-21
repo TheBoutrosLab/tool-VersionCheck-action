@@ -8,11 +8,13 @@ on:
         description: Path to the tools YAML file in the caller repository
         required: true
         type: string
+      client-id:
+        description: Client ID of the GitHub App used to authenticate
+        required: true
+        type: string
     secrets:
-      repository_token:
-        description: >-
-          Token used to check repositories, query GitHub versions, and create
-          update issues
+      app_private_key:
+        description: Private key of the GitHub App used to authenticate
         required: true
 
 permissions:
@@ -25,10 +27,19 @@ jobs:
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ inputs.client-id }}
+          private-key: ${{ secrets.app_private_key }}
+          owner: ${{ github.repository_owner }}
+          permission-contents: read
+
       - name: Check out caller repository
         uses: actions/checkout@v7
         with:
-          token: ${{ secrets.repository_token }}
+          token: ${{ steps.app-token.outputs.token }}
           persist-credentials: false
 
       - name: Check out VersionCheck action
@@ -36,7 +47,7 @@ jobs:
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
-          token: ${{ secrets.repository_token }}
+          token: ${{ steps.app-token.outputs.token }}
           path: .versioncheck-action
           persist-credentials: false
 
@@ -77,11 +88,29 @@ jobs:
       matrix:
         tool: ${{ fromJSON(needs.configure.outputs.matrix).include }}
     steps:
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ inputs.client-id }}
+          private-key: ${{ secrets.app_private_key }}
+          owner: ${{ github.repository_owner }}
+          permission-contents: read
+
+      - name: Create GitHub App token for issues
+        id: issue-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ inputs.client-id }}
+          private-key: ${{ secrets.app_private_key }}
+          owner: ${{ github.repository_owner }}
+          permission-issues: write
+
       - name: Check out tool repository
         uses: actions/checkout@v7
         with:
           repository: ${{ matrix.tool.repository }}
-          token: ${{ secrets.repository_token }}
+          token: ${{ steps.app-token.outputs.token }}
           fetch-depth: 0
           fetch-tags: true
           persist-credentials: false
@@ -91,7 +120,7 @@ jobs:
         with:
           repository: ${{ job.workflow_repository }}
           ref: ${{ job.workflow_sha }}
-          token: ${{ secrets.repository_token }}
+          token: ${{ steps.app-token.outputs.token }}
           path: .versioncheck-action
           persist-credentials: false
 
@@ -108,5 +137,6 @@ jobs:
           channels: ${{ matrix.tool.channels }}
           subdirs: ${{ matrix.tool.subdirs }}
           docker-tag: ${{ matrix.tool.docker-tag }}
-          github-token: ${{ secrets.repository_token }}
+          github-token: ${{ steps.app-token.outputs.token }}
+          issue-token: ${{ steps.issue-token.outputs.token }}
           issue-labels: ${{ matrix.tool.issue-labels }}

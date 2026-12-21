@@ -94,6 +94,10 @@ by the host-side issue step. It defaults to the workflow's `github.token`; that
 default only supports issues in the caller repository. No token is passed to
 the VersionCheck container for Conda queries.
 
+Set the optional `issue-token` input to use a separate token for the issue
+step. The VersionCheck container then receives only `github-token`, which can
+be read-only.
+
 The action provides the following outputs:
 
 - `current-tag`: latest repository tag matching `tag-pattern`
@@ -130,8 +134,9 @@ jobs:
     uses: TheBoutrosLab/tool-VersionCheck-action/.github/workflows/wf-check-tools.yml@v1
     with:
       tools-path: versioncheck-tools.yml
+      client-id: ${{ vars.BL_VERSIONCHECK_APP_CLIENT_ID }}
     secrets:
-      repository_token: ${{ secrets.VERSIONCHECK_REPOSITORY_TOKEN }}
+      app_private_key: ${{ secrets.BL_VERSIONCHECK_APP_PRIVATE_KEY }}
 ```
 
 Define the inventory in `versioncheck-tools.yml` in the caller
@@ -157,15 +162,18 @@ tools:
       - noarch
 ```
 
-The required `repository_token` secret must have `Contents: read` access to the
-caller repository and every configured `repository`, plus `Issues: read and
-write` access to every `issue-repository`. For GitHub sources, it must also be
-able to read the upstream package repository. A fine-grained personal access
-token can be limited to those repositories and permissions. The token must
-also be authorized for the organization and its internal repositories. The
-workflow uses the same token for checkout, upstream version queries,
-duplicate-issue lookup, and issue creation; it is never included in the tools
-YAML. No token is passed to the VersionCheck container for Conda sources.
+The workflow authenticates as a GitHub App. The caller must pass the Client ID as
+the required `client-id` input and the App's private key as the required
+`app_private_key` secret.
+
+The App must be installed on the caller repository's owner with `Contents:
+read` access to the caller repository and every configured `repository`, plus
+`Issues: read and write` access to every `issue-repository`. Each job requests
+short-lived installation tokens limited to the permissions it needs. A token
+with `Contents: read` is used for checkout and upstream version queries. A
+separate token with `Issues: write` is used only for duplicate-issue lookup and
+issue creation, and is never passed to the VersionCheck container. No token is
+passed to the container for Conda sources.
 
 The `tools-path` input must be a relative path to a tracked, regular file within
 the caller repository. Absolute paths, untracked files, and paths that resolve
